@@ -1,6 +1,6 @@
 {
   "name": "@juancsanchez/alegra-mcp",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Servidor MCP para la API de Alegra",
   "main": "build/main.js",
   "exports": "./build/main.js",

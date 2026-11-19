@@ -28,10 +28,29 @@ test('serves modern MCP clients over stdio', async () => {
         const { tools } = await client.listTools();
         assert.deepEqual(
             tools.map((tool) => tool.name).sort(),
-            ['AlegraAPI', 'alegra_delete', 'alegra_read', 'alegra_write'].sort(),
+            [
+                'AlegraAPI',
+                'alegra_delete',
+                'alegra_read',
+                'alegra_write',
+                'invoice_approve_draft',
+                'invoice_create_draft',
+                'invoice_create_open',
+                'invoice_delete_draft',
+                'invoice_email',
+                'invoice_get',
+                'invoice_preview',
+                'invoice_search',
+                'invoice_stamp',
+                'invoice_update',
+                'invoice_void',
+            ].sort(),
         );
         assert.equal(tools.find((tool) => tool.name === 'alegra_read').annotations.readOnlyHint, true);
         assert.equal(tools.find((tool) => tool.name === 'alegra_delete').annotations.destructiveHint, true);
+        assert.equal(tools.find((tool) => tool.name === 'invoice_create_draft').annotations.destructiveHint, false);
+        assert.equal(tools.find((tool) => tool.name === 'invoice_stamp').annotations.destructiveHint, true);
+        assert.match(tools.find((tool) => tool.name === 'invoice_create_draft').description, /sin emitirla/);
 
         const { prompts } = await client.listPrompts();
         assert.equal(prompts.length, 5);
