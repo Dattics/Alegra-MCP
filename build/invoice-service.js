@@ -545,15 +545,8 @@ export function createInvoiceService(requestAlegra = requestAlegraResponse) {
         return { client, template, items: itemResult.payload, expectedTotal, payload };
     }
     async function create(input, status) {
-        const { client, template, items, expectedTotal, payload: invoicePayload } = await prepare(input, status);
+        const { client, items, expectedTotal, payload: invoicePayload } = await prepare(input, status);
         const clientId = stringValue(client.id);
-        if (status === 'draft' && template.draftNumberReservationGuaranteed !== true) {
-            throw new InvoiceWorkflowError('DRAFT_NUMBER_RESERVATION_UNVERIFIED', 'Alegra no documenta que crear un borrador preserve el siguiente consecutivo. No se envió el POST para evitar reservar numeración; usa la vista previa o espera una garantía verificable de Alegra.', 'numberTemplate', undefined, {
-                id: template.id,
-                nextInvoiceNumber: template.nextInvoiceNumber,
-                providerGuarantee: template.draftNumberReservationGuaranteed ?? null,
-            });
-        }
         const key = input.idempotencyKey?.trim();
         const requestFingerprint = fingerprint(invoicePayload);
         if (key) {

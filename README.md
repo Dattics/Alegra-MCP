@@ -34,7 +34,7 @@ Consulta la documentación del cliente MCP para conocer su formato exacto de con
 
 - `alegra_read`: consulta colecciones y registros. Marcada como solo lectura.
 - `alegra_write`, `alegra_delete` y `AlegraAPI`: CRUD de otros recursos; las mutaciones de `invoices` se rechazan para evitar saltarse validaciones y confirmaciones.
-- `invoice_create_draft` y `invoice_create_open`: separan facturas `draft` y `open`; no emiten ni envían correo. En el borrador se envía `stamp.generateStamp: false` solo si Alegra garantiza que no se consume numeración. La API actual no expone esa garantía, por lo que la herramienta devuelve `DRAFT_NUMBER_RESERVATION_UNVERIFIED` y no envía el `POST`. La factura `open` sí se puede crear sin emitir.
+- `invoice_create_draft` y `invoice_create_open`: separan facturas `draft` y `open`; crean el documento sin emitirlo ni enviarlo por correo. Alegra administra y asigna el consecutivo según la plantilla seleccionada.
 - `invoice_get` e `invoice_search`: consultan por ID o filtran por cliente, fechas y número completo. Devuelven campos normalizados (ID interno/V2, número, estado, cliente/NIT, fechas, ítems, subtotal, impuestos, descuentos, total, saldo, pagos, emisión y CUFE), con `incomplete` si faltan datos esenciales.
 - `invoice_update`: valida referencias y totales antes de actualizar y bloquea facturas estampadas.
 - `invoice_approve_draft`: cambia explícitamente un borrador a `open`, sin estamparlo.
@@ -42,7 +42,7 @@ Consulta la documentación del cliente MCP para conocer su formato exacto de con
 - `invoice_delete_draft` y `invoice_void`: acciones destructivas separadas; la eliminación solo acepta borradores no estampados y la anulación usa el endpoint oficial.
 - `invoice_stamp` y `invoice_email`: acciones independientes que exigen `confirm: true`. Estampar es una emisión electrónica ante la DIAN; enviar correo tiene efecto externo. Nunca se realizan al crear.
 
-Las herramientas de creación resuelven únicamente clientes e ítems ya existentes y activos. No crean registros de catálogo; si la coincidencia del cliente o ítem no es única o exacta, informan candidatos y detienen el flujo. También verifican plantilla activa y consecutivo disponible, vigencia de fechas, moneda de la empresa, impuestos y sumas antes de enviar el `POST`. Alegra documenta que la numeración automática asigna el siguiente consecutivo, pero no documenta que los borradores lo dejen intacto; por seguridad, la creación de borradores falla cerrada hasta que pueda verificarse esa garantía.
+Las herramientas de creación resuelven únicamente clientes e ítems ya existentes y activos. No crean registros de catálogo; si la coincidencia del cliente o ítem no es única o exacta, informan candidatos y detienen el flujo. También verifican plantilla activa y consecutivo disponible, vigencia de fechas, moneda de la empresa, impuestos y sumas antes de enviar el `POST`. La asignación efectiva del consecutivo queda a cargo de Alegra al crear la factura.
 
 ### Campos colombianos
 

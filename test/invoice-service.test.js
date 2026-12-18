@@ -116,17 +116,19 @@ function fixtureRequest({ overrides = {}, onRequest } = {}) {
     return { calls, request };
 }
 
-test('blocks a draft when Alegra cannot guarantee that numbering remains unused', async () => {
+test('creates a draft without requiring an undocumented numbering guarantee', async () => {
     const fake = fixtureRequest();
-    const service = createInvoiceService(fake.request);
-    await assert.rejects(service.create(input, 'draft'), (error) => {
-        assert.equal(error.errorCode, 'DRAFT_NUMBER_RESERVATION_UNVERIFIED');
-        assert.equal(error.field, 'numberTemplate');
-        return true;
-    });
-    assert.equal(fake.calls.some((call) => call.endpoint === 'taxes'), false);
-    assert.equal(fake.calls.some((call) => call.endpoint === 'invoices' && call.method === 'post'), false);
+    const result = await createInvoiceService(fake.request).create(input, 'draft');
+    const post = fake.calls.find((call) => call.endpoint === 'invoices' && call.method === 'post');
 
+    assert.equal(result.created, true);
+    assert.equal(result.invoice.status, 'draft');
+    assert.equal(fake.calls.some((call) => call.endpoint === 'taxes'), false);
+    assert.deepEqual(post.queryParams.stamp, { generateStamp: false });
+    assert.equal(post.queryParams.status, 'draft');
+});
+
+test('creates a draft even when the template explicitly reports no numbering guarantee', async () => {
     const unsafeTemplate = fixtureRequest({
         onRequest(operation) {
             if (operation.endpoint === 'number-templates') {
@@ -134,24 +136,8 @@ test('blocks a draft when Alegra cannot guarantee that numbering remains unused'
             }
         },
     });
-    await assert.rejects(createInvoiceService(unsafeTemplate.request).create(input, 'draft'), (error) => {
-        assert.equal(error.errorCode, 'DRAFT_NUMBER_RESERVATION_UNVERIFIED');
-        assert.equal(error.providerResponse.providerGuarantee, false);
-        return true;
-    });
-    assert.equal(unsafeTemplate.calls.some((call) => call.endpoint === 'invoices' && call.method === 'post'), false);
-});
-
-test('creates a draft only when Alegra explicitly guarantees no numbering reservation', async () => {
-    const fake = fixtureRequest({
-        onRequest(operation) {
-            if (operation.endpoint === 'number-templates') {
-                return { status: 200, statusText: 'OK', body: JSON.stringify([{ ...template, draftNumberReservationGuaranteed: true }]) };
-            }
-        },
-    });
-    const result = await createInvoiceService(fake.request).create(input, 'draft');
-    const post = fake.calls.find((call) => call.endpoint === 'invoices' && call.method === 'post');
+    const result = await createInvoiceService(unsafeTemplate.request).create(input, 'draft');
+    const post = unsafeTemplate.calls.find((call) => call.endpoint === 'invoices' && call.method === 'post');
 
     assert.equal(result.invoice.status, 'draft');
     assert.equal(result.stamped, false);

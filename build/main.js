@@ -217,7 +217,7 @@ function createServer() {
     }));
     server.registerTool('invoice_create_draft', {
         title: 'Crear borrador de factura',
-        description: 'Valida referencias existentes e intenta crear una factura draft sin emitirla ni enviarla. Se detiene antes del POST si Alegra no garantiza que el borrador no consuma numeración. Nunca crea clientes o ítems.',
+        description: 'Valida referencias existentes y crea una factura draft sin emitirla ni enviarla. Nunca crea clientes o ítems.',
         inputSchema: invoiceCreateSchema,
         annotations: {
             readOnlyHint: false,
